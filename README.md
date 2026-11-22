@@ -86,3 +86,12 @@ src/
 - **PDF:** jsPDF and html2canvas-pro for sharing bills
 
 See [project.md](project.md) for the UI and theme guidelines.
+
+
+
+## Deployment
+
+- login to server
+- go to directory
+- take latest pull
+- run "npm run build"
