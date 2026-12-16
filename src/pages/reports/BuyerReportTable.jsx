@@ -61,33 +61,44 @@ function BuyerReportTable({ bills, totals }) {
             {index === 0 && (
               <>
                 <TableCell
+                  data-label="Date"
                   {...billCell}
                   data-first
                   sx={{ ...billCell.sx, whiteSpace: 'nowrap' }}
                 >
                   {formatDate(bill.bill_date)}
                 </TableCell>
-                <BillCell bill={bill} note={note} {...billCell} />
+                <BillCell
+                  data-label="Bill"
+                  bill={bill}
+                  note={note}
+                  {...billCell}
+                />
               </>
             )}
-            <PartyCell party={item.seller} />
-            <TableCell>{item.seller?.city || '—'}</TableCell>
-            <TableCell>{item.seller_bill_no || '—'}</TableCell>
-            <TableCell>{item.item?.name || '—'}</TableCell>
-            <TableCell align="right" sx={numericCell}>
+            <PartyCell data-label="Seller" party={item.seller} />
+            <TableCell data-label="City">{item.seller?.city || '—'}</TableCell>
+            <TableCell data-label="Invoice no.">
+              {item.seller_bill_no || '—'}
+            </TableCell>
+            <TableCell data-label="Item">{item.item?.name || '—'}</TableCell>
+            <TableCell data-label="Bags" align="right" sx={numericCell}>
               {formatCount(item.quantity_bags)}
             </TableCell>
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="Quintal" align="right" sx={numericCell}>
               {formatWeight(item.weight)}
             </TableCell>
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="Rate" align="right" sx={numericCell}>
               {formatMoney(item.souda_rate)}
             </TableCell>
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="Amount" align="right" sx={numericCell}>
               {formatMoney(item.amount)}
             </TableCell>
             {index === 0 && (
-              <TableCell {...billMoney}>
+              <TableCell
+                data-label={span > 1 ? 'Commission (whole bill)' : 'Commission'}
+                {...billMoney}
+              >
                 {formatMoney(bill.buyer_commision_amount)}
               </TableCell>
             )}
@@ -98,17 +109,17 @@ function BuyerReportTable({ bills, totals }) {
         <TableCell data-first colSpan={6} align="right">
           Total
         </TableCell>
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Bags" align="right" sx={numericCell}>
           {formatCount(totals.quantity_bags)}
         </TableCell>
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Quintal" align="right" sx={numericCell}>
           {formatWeight(totals.weight)}
         </TableCell>
         <TableCell />
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Amount" align="right" sx={numericCell}>
           {formatMoney(totals.amount)}
         </TableCell>
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Commission" align="right" sx={numericCell}>
           {formatMoney(totals.buyer_commision_amount)}
         </TableCell>
       </TotalsRow>

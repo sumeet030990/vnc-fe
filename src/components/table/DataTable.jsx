@@ -17,6 +17,56 @@ import { alpha } from '@mui/material/styles'
 
 const PAGE_SIZES = [10, 20, 50]
 
+// Phones: each row becomes a card, so nothing scrolls sideways. The first
+// column is the card's title, the row's buttons sit in its top right corner,
+// and every other column is a line with its label on the left.
+const phoneCardsSx = (actionsWidth) => (t) => ({
+  [t.breakpoints.down('sm')]: {
+    '&, & tbody, & tr, & td': { display: 'block' },
+    '& thead': { display: 'none' },
+    '& tbody tr': {
+      py: 1.5,
+      borderBottom: `1px solid ${t.palette.divider}`,
+      '&:last-of-type': { borderBottom: 0 },
+    },
+    '& tbody td': {
+      width: 'auto',
+      minWidth: 0,
+      maxWidth: 'none',
+      px: 2,
+      py: 0.75,
+      borderBottom: 0,
+      overflowWrap: 'anywhere',
+    },
+    '& tbody td:first-of-type': { pr: `${actionsWidth + 16}px` },
+    '& tbody td[data-label]': {
+      display: 'flex',
+      // Right-aligned cells are reversed by MUI; keep the label on the left.
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      gap: 2,
+      textAlign: 'right',
+      '&::before': {
+        content: 'attr(data-label)',
+        flexShrink: 0,
+        color: 'text.secondary',
+        fontSize: t.typography.caption.fontSize,
+      },
+    },
+    '& tbody td[data-actions]': {
+      position: 'absolute',
+      top: 8,
+      right: 0,
+      width: actionsWidth,
+      px: 1,
+    },
+    // Long names wrap instead of being cut off.
+    '& td .MuiTypography-noWrap': { whiteSpace: 'normal' },
+    '& td .MuiSkeleton-root': { maxWidth: '60%' },
+  },
+})
+
 // Shared table with our card look, toolbar, paging, loading and error states.
 // - `query` is the React Query result for the list (isPending, isFetching, error, refetch).
 // - Pass `rowCount` when the API does the paging; leave it out to page in the browser.
@@ -136,7 +186,15 @@ function DataTable({
               pageSize: Number(e.target.value),
             })
           }
-          sx={{ borderTop: 1, borderColor: 'divider', color: 'text.secondary' }}
+          sx={{
+            borderTop: 1,
+            borderColor: 'divider',
+            color: 'text.secondary',
+            // Phones: drop the "Rows per page" text so the controls fit.
+            '& .MuiTablePagination-selectLabel': {
+              display: { xs: 'none', sm: 'block' },
+            },
+          }}
         />
       ),
 
@@ -148,6 +206,7 @@ function DataTable({
         size: actionsSize,
         // Clicks on or around the buttons shouldn't also open the row.
         muiTableBodyCellProps: {
+          'data-actions': true,
           onClick: (e) => e.stopPropagation(),
           sx: { py: 1.75, cursor: 'default' },
         },
@@ -187,7 +246,15 @@ function DataTable({
         borderBottom: 0,
       }),
     },
-    muiTableBodyCellProps: { sx: { py: 1.75 } },
+    muiTableProps: { sx: phoneCardsSx(hasRowActions ? actionsSize : 0) },
+    muiTableBodyCellProps: ({ column }) => ({
+      // Shown beside the value on phones. The title and buttons have none.
+      'data-label':
+        column.id === columnOrder[0] || column.id === 'mrt-row-actions'
+          ? undefined
+          : column.columnDef.header,
+      sx: { py: 1.75 },
+    }),
     muiTableBodyRowProps: ({ row }) => ({
       hover: false,
       ...(isRowClickable && {

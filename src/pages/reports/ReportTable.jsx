@@ -24,9 +24,54 @@ const HEADER_FILL = '#E0E0E0'
 export const STRIPE_ROW = 'report-stripe'
 export const GROUP_START = 'report-group-start'
 
+// Phones: each row becomes a two-column card with a label above each value, so
+// nothing scrolls sideways. Screen only, so printing always gets the full table.
+const phoneCardsSx = (t) => ({
+  [t.breakpoints.down('sm').replace('@media', '@media screen and')]: {
+    '&, & tbody': { display: 'block' },
+    '& thead': { display: 'none' },
+    '& tbody tr': {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      columnGap: 2,
+      rowGap: 1.25,
+      px: 2,
+      py: 1.5,
+      borderTop: `1px solid ${alpha(t.palette.primary.main, 0.08)}`,
+    },
+    '& tbody tr:first-of-type': { borderTop: 0 },
+    [`& tbody tr.${GROUP_START}:not(:first-of-type)`]: {
+      borderTop: `2px solid ${alpha(t.palette.primary.main, 0.2)}`,
+    },
+    [`& tbody tr.${STRIPE_ROW}`]: {
+      bgcolor: alpha(t.palette.primary.main, 0.025),
+    },
+    // Lines and shading are on the card, not on each cell.
+    [`& tbody td, & tbody tr.${STRIPE_ROW} td, & tbody tr.${GROUP_START} td`]: {
+      display: 'block',
+      p: 0,
+      border: 0,
+      bgcolor: 'transparent',
+      textAlign: 'left',
+      overflowWrap: 'anywhere',
+    },
+    '& tbody td:empty': { display: 'none' },
+    '& tbody td[colspan]': { gridColumn: '1 / -1' },
+    '& tbody td[data-label]::before': {
+      content: 'attr(data-label)',
+      display: 'block',
+      color: 'text.secondary',
+      fontSize: t.typography.caption.fontSize,
+      fontWeight: 400,
+    },
+    '& td .MuiTypography-noWrap': { whiteSpace: 'normal' },
+  },
+})
+
 // Card with a navy header row, matching the other tables in the app.
 // columns: [{ label, numeric }]. Rows (and the totals row) come as children.
 // Cells in the real first column get `data-first`, so they skip the left grid line.
+// Give each cell a `data-label`; phones show it in place of the header row.
 export function ReportTable({ columns, children }) {
   return (
     <Paper
@@ -43,7 +88,7 @@ export function ReportTable({ columns, children }) {
         },
       })}
     >
-      {/* Wide reports scroll sideways on small screens. */}
+      {/* Wide reports scroll sideways on tablets; phones get cards. */}
       <Box sx={{ overflowX: 'auto', '@media print': { overflow: 'visible' } }}>
         <Table
           size="small"
@@ -78,6 +123,7 @@ export function ReportTable({ columns, children }) {
               '& td .MuiTypography-caption': { fontSize: '6.5pt' },
               '& td .MuiTypography-noWrap': { whiteSpace: 'normal' },
             },
+            ...phoneCardsSx(t),
           })}
         >
           <TableHead sx={{ display: 'table-header-group' }}>

@@ -53,38 +53,46 @@ function SellerReportTable({ items, totals, tds = false, tdsPercent }) {
           className={index % 2 === 1 ? STRIPE_ROW : undefined}
           sx={{ breakInside: 'avoid' }}
         >
-          <TableCell data-first sx={{ whiteSpace: 'nowrap' }}>
+          <TableCell data-label="Date" data-first sx={{ whiteSpace: 'nowrap' }}>
             {formatDate(item.bill.bill_date)}
           </TableCell>
-          <BillCell bill={item.bill} note={item.bill.lorry_number} />
-          <PartyCell party={item.bill.buyer} />
-          <TableCell>{item.bill.buyer?.city || '—'}</TableCell>
-          <TableCell>{item.seller_bill_no || '—'}</TableCell>
-          <TableCell>{item.item?.name || '—'}</TableCell>
+          <BillCell
+            data-label="Bill"
+            bill={item.bill}
+            note={item.bill.lorry_number}
+          />
+          <PartyCell data-label="Buyer" party={item.bill.buyer} />
+          <TableCell data-label="City">
+            {item.bill.buyer?.city || '—'}
+          </TableCell>
+          <TableCell data-label="Invoice no.">
+            {item.seller_bill_no || '—'}
+          </TableCell>
+          <TableCell data-label="Item">{item.item?.name || '—'}</TableCell>
           {!tds && (
             <>
-              <TableCell align="right" sx={numericCell}>
+              <TableCell data-label="Bags" align="right" sx={numericCell}>
                 {formatCount(item.quantity_bags)}
               </TableCell>
-              <TableCell align="right" sx={numericCell}>
+              <TableCell data-label="Packing" align="right" sx={numericCell}>
                 {formatCount(item.packaging)}
               </TableCell>
-              <TableCell align="right" sx={numericCell}>
+              <TableCell data-label="Quintal" align="right" sx={numericCell}>
                 {formatWeight(item.weight)}
               </TableCell>
-              <TableCell align="right" sx={numericCell}>
+              <TableCell data-label="Rate" align="right" sx={numericCell}>
                 {formatMoney(item.souda_rate)}
               </TableCell>
             </>
           )}
-          <TableCell align="right" sx={numericCell}>
+          <TableCell data-label="Amount" align="right" sx={numericCell}>
             {formatMoney(item.amount)}
           </TableCell>
-          <TableCell align="right" sx={numericCell}>
+          <TableCell data-label="Commission" align="right" sx={numericCell}>
             {formatMoney(item.seller_commision_amount)}
           </TableCell>
           {tds && (
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="TDS Amount" align="right" sx={numericCell}>
               {formatMoney(tdsAmount(item.seller_commision_amount, tdsPercent))}
             </TableCell>
           )}
@@ -96,24 +104,24 @@ function SellerReportTable({ items, totals, tds = false, tdsPercent }) {
         </TableCell>
         {!tds && (
           <>
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="Bags" align="right" sx={numericCell}>
               {formatCount(totals.quantity_bags)}
             </TableCell>
             <TableCell />
-            <TableCell align="right" sx={numericCell}>
+            <TableCell data-label="Quintal" align="right" sx={numericCell}>
               {formatWeight(totals.weight)}
             </TableCell>
             <TableCell />
           </>
         )}
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Amount" align="right" sx={numericCell}>
           {formatMoney(totals.amount)}
         </TableCell>
-        <TableCell align="right" sx={numericCell}>
+        <TableCell data-label="Commission" align="right" sx={numericCell}>
           {formatMoney(totals.seller_commision_amount)}
         </TableCell>
         {tds && (
-          <TableCell align="right" sx={numericCell}>
+          <TableCell data-label="TDS Amount" align="right" sx={numericCell}>
             {formatMoney(totals.tds_amount)}
           </TableCell>
         )}
