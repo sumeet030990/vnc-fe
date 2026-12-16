@@ -99,9 +99,14 @@ function StatCard({ label, icon: Icon, value, isPending }) {
           </Avatar>
         </Stack>
         <Typography
-          variant="h3"
+          variant="h5"
           component="p"
-          sx={{ fontWeight: 600, mt: 1, letterSpacing: '-0.02em' }}
+          sx={{
+            fontWeight: 500,
+            mt: 1.5,
+            // Digits share one width, so amounts look even across the cards.
+            fontVariantNumeric: 'tabular-nums',
+          }}
         >
           {isPending ? <Skeleton width={120} /> : formatProfit(value)}
         </Typography>
