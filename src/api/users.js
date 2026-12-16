@@ -30,26 +30,11 @@ export function useUsers(params) {
   })
 }
 
-// The API allows at most 100 users per page.
-const OPTIONS_PAGE_SIZE = 100
-
-// Fetch every page so pickers list all users, not just the first 100.
-async function fetchAllUsers(params, signal) {
-  const users = []
-  let page = 1
-  while (true) {
-    const query = new URLSearchParams(
-      Object.entries({ ...params, page, pageSize: OPTIONS_PAGE_SIZE }).filter(
-        ([, value]) => value !== '',
-      ),
-    )
-    const data = await apiFetch(`/api/users?${query}`, { signal })
-    users.push(...data.users)
-    if (data.users.length < OPTIONS_PAGE_SIZE || users.length >= data.total) {
-      return { users, total: data.total }
-    }
-    page += 1
-  }
+// Fetch every user in one request, for pickers. No roleId means all roles.
+function fetchAllUsers(roleId, signal) {
+  const query = new URLSearchParams({ all: 'true' })
+  if (roleId) query.set('roleId', roleId)
+  return apiFetch(`/api/users?${query}`, { signal })
 }
 
 // The API sends newest first; pickers read better in name order.
@@ -64,7 +49,7 @@ export function useUserOptions(roleSlug) {
   const params = { all: true, roleId }
   return useQuery({
     queryKey: userKeys.list(params),
-    queryFn: ({ signal }) => fetchAllUsers({ roleId }, signal),
+    queryFn: ({ signal }) => fetchAllUsers(roleId, signal),
     enabled: roles.isSuccess,
     select: selectUsersByName,
   })
