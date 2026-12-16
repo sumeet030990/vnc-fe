@@ -14,7 +14,6 @@ import {
 import { alpha } from '@mui/material/styles'
 import Add from '@mui/icons-material/Add'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
-import EditOutlined from '@mui/icons-material/EditOutlined'
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
 import { useAuth } from '../../auth/useAuth.js'
 import { useRoles } from '../../api/roles.js'
@@ -316,26 +315,19 @@ function UsersPage() {
               </TextField>
             </>
           }
+          onRowClick={openForm}
           renderRowActions={({ row }) => {
             const isSelf = row.original.id === currentUser?.id
             const label = row.original.name || row.original.user_name
             return (
-              <>
-                <RowActionButton
-                  title="Edit"
-                  label={`Edit ${label}`}
-                  icon={<EditOutlined fontSize="small" />}
-                  onClick={() => openForm(row.original)}
-                />
-                <RowActionButton
-                  title={isSelf ? "You can't delete yourself" : 'Delete'}
-                  label={`Delete ${label}`}
-                  icon={<DeleteOutlined fontSize="small" />}
-                  color="error"
-                  disabled={isSelf}
-                  onClick={() => openDelete(row.original)}
-                />
-              </>
+              <RowActionButton
+                title={isSelf ? "You can't delete yourself" : 'Delete'}
+                label={`Delete ${label}`}
+                icon={<DeleteOutlined fontSize="small" />}
+                color="error"
+                disabled={isSelf}
+                onClick={() => openDelete(row.original)}
+              />
             )
           }}
           emptyState={

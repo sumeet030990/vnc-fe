@@ -12,7 +12,6 @@ import {
 } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
-import EditOutlined from '@mui/icons-material/EditOutlined'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import WhatsApp from '@mui/icons-material/WhatsApp'
@@ -231,7 +230,7 @@ function BillsPage() {
           pagination={pagination}
           onPaginationChange={setPagination}
           rowCount={total}
-          actionsSize={172}
+          actionsSize={136}
           filters={
             <>
               <TableSearchField
@@ -264,6 +263,7 @@ function BillsPage() {
               />
             </>
           }
+          onRowClick={(bill) => navigate(`/commission-bills/${bill.id}/edit`)}
           renderRowActions={({ row }) => (
             <>
               <RowActionButton
@@ -291,14 +291,6 @@ function BillsPage() {
                 }
                 disabled={sharingBillId != null}
                 onClick={() => shareBill(row.original.id)}
-              />
-              <RowActionButton
-                title="Edit"
-                label={`Edit bill ${row.original.id}`}
-                icon={<EditOutlined fontSize="small" />}
-                onClick={() =>
-                  navigate(`/commission-bills/${row.original.id}/edit`)
-                }
               />
               <RowActionButton
                 title="Delete"

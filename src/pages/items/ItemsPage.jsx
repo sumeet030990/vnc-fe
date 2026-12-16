@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Box, Button, Fade, Snackbar, Stack, Typography } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
-import EditOutlined from '@mui/icons-material/EditOutlined'
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined'
 import { useItems } from '../../api/items.js'
 import DataTable from '../../components/table/DataTable.jsx'
@@ -138,22 +137,15 @@ function ItemsPage() {
               placeholder="Search items"
             />
           }
+          onRowClick={openForm}
           renderRowActions={({ row }) => (
-            <>
-              <RowActionButton
-                title="Edit"
-                label={`Edit ${row.original.name}`}
-                icon={<EditOutlined fontSize="small" />}
-                onClick={() => openForm(row.original)}
-              />
-              <RowActionButton
-                title="Delete"
-                label={`Delete ${row.original.name}`}
-                icon={<DeleteOutlined fontSize="small" />}
-                color="error"
-                onClick={() => openDelete(row.original)}
-              />
-            </>
+            <RowActionButton
+              title="Delete"
+              label={`Delete ${row.original.name}`}
+              icon={<DeleteOutlined fontSize="small" />}
+              color="error"
+              onClick={() => openDelete(row.original)}
+            />
           )}
           emptyState={
             <TableEmptyState

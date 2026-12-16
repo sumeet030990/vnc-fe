@@ -2,10 +2,8 @@ import { useMemo, useState } from 'react'
 import { Box, Button, Fade, Snackbar, Stack, Typography } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import BusinessOutlined from '@mui/icons-material/BusinessOutlined'
-import EditOutlined from '@mui/icons-material/EditOutlined'
 import { MAIN_COMPANY_ID, useCompanies } from '../../api/companies.js'
 import DataTable from '../../components/table/DataTable.jsx'
-import RowActionButton from '../../components/table/RowActionButton.jsx'
 import TableEmptyState from '../../components/table/TableEmptyState.jsx'
 import TableSearchField from '../../components/table/TableSearchField.jsx'
 import CompanyFormDialog from './CompanyFormDialog.jsx'
@@ -209,14 +207,7 @@ function CompaniesPage() {
               placeholder="Search companies"
             />
           }
-          renderRowActions={({ row }) => (
-            <RowActionButton
-              title="Edit"
-              label={`Edit ${row.original.name}`}
-              icon={<EditOutlined fontSize="small" />}
-              onClick={() => openForm(row.original)}
-            />
-          )}
+          onRowClick={openForm}
           emptyState={
             <TableEmptyState
               icon={<BusinessOutlined />}

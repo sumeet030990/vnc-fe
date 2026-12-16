@@ -21,6 +21,7 @@ const PAGE_SIZES = [10, 20, 50]
 // - `query` is the React Query result for the list (isPending, isFetching, error, refetch).
 // - Pass `rowCount` when the API does the paging; leave it out to page in the browser.
 // - `filters` goes in the top toolbar; `renderRowActions` returns the row's buttons.
+// - `onRowClick(row)` runs when a row is clicked, or Enter is pressed on a cell.
 // - `actionsSize` is the width of the actions column; widen it for more buttons.
 // - Any other option is passed straight to `useMaterialReactTable`.
 function DataTable({
@@ -34,6 +35,7 @@ function DataTable({
   rowCount,
   filters,
   renderRowActions,
+  onRowClick,
   emptyState,
   actionsSize = 96,
   pageSizes = PAGE_SIZES,
@@ -42,6 +44,8 @@ function DataTable({
   const isServerPaged = rowCount !== undefined
   const total = isServerPaged ? rowCount : data.length
   const hasRowActions = Boolean(renderRowActions)
+  // Loading placeholder rows have no record to open.
+  const isRowClickable = Boolean(onRowClick) && !query.isPending
 
   // Set the column order ourselves so the actions column always stays last,
   // even after columns are added or removed.
@@ -139,7 +143,15 @@ function DataTable({
     enableRowActions: hasRowActions,
     positionActionsColumn: 'last',
     displayColumnDefOptions: {
-      'mrt-row-actions': { header: '', size: actionsSize },
+      'mrt-row-actions': {
+        header: '',
+        size: actionsSize,
+        // Clicks on or around the buttons shouldn't also open the row.
+        muiTableBodyCellProps: {
+          onClick: (e) => e.stopPropagation(),
+          sx: { py: 1.75, cursor: 'default' },
+        },
+      },
     },
     renderRowActions: renderRowActions
       ? (props) => (
@@ -176,9 +188,25 @@ function DataTable({
       }),
     },
     muiTableBodyCellProps: { sx: { py: 1.75 } },
-    muiTableBodyRowProps: {
+    muiTableBodyRowProps: ({ row }) => ({
       hover: false,
+      ...(isRowClickable && {
+        onClick: () => {
+          // Selecting text to copy it shouldn't open the row.
+          if (window.getSelection()?.toString()) return
+          onRowClick(row.original)
+        },
+        onKeyDown: (e) => {
+          // Only when a cell has focus, not a button inside it.
+          if (e.key === 'Enter' && e.target.tagName === 'TD') {
+            // Keep this Enter from submitting the form that opens.
+            e.preventDefault()
+            onRowClick(row.original)
+          }
+        },
+      }),
       sx: (t) => ({
+        cursor: isRowClickable ? 'pointer' : undefined,
         '& td': { transition: 'background-color 150ms ease' },
         '&:hover td': { bgcolor: alpha(t.palette.secondary.main, 0.05) },
         '&:hover td:after': { backgroundColor: 'transparent' },
@@ -187,7 +215,7 @@ function DataTable({
         '& .row-actions': { opacity: 0.6, transition: 'opacity 150ms ease' },
         '&:hover .row-actions, &:focus-within .row-actions': { opacity: 1 },
       }),
-    },
+    }),
 
     ...tableOptions,
   })
